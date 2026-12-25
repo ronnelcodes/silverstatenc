@@ -28,7 +28,7 @@
     "name":"Silver State Notary Co.",
     "url":"https://silverstatenc.com/",
     "telephone":"+1-702-389-1063",
-    "email":"info@silverstatenc.com",
+    "email":"office@silverstatenc.com",
     "description":"Professional traditional in-person and mobile notary services in the Las Vegas Valley.",
     "areaServed":["Las Vegas","Henderson","North Las Vegas","Enterprise","Paradise","Spring Valley"],
     "slogan":"Notary services made simple."
@@ -359,12 +359,12 @@
             <span>Las Vegas, Nevada</span>
             <span>Mobile service by appointment</span>
             <a href="tel:+17023891063">702-389-1063</a>
-            <a href="mailto:info@silverstatenc.com">info@silverstatenc.com</a>
+            <a href="mailto:office@silverstatenc.com">office@silverstatenc.com</a>
           </div>
         </div>
 
         <div id="appointment-form-shell">
-        <form id="appointment-form" class="booking-form" name="appointment-request" method="POST" data-netlify="true" data-netlify-honeypot="bot-field">
+        <form id="appointment-form" class="booking-form" name="appointment-request" method="POST" action="/api/appointment">
           <input type="hidden" name="form-name" value="appointment-request">
           <p class="hp-field" aria-hidden="true"><label>Do not fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
           <div class="form-row">
@@ -437,7 +437,8 @@
 
           <button type="submit" class="btn" id="appointment-submit">Submit Appointment Request</button>
           <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-        </form>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAHA2K6zX_pWE4pJd"></div>
+</form>
 
         <div id="appointment-thank-you" class="booking-form thank-you-panel" hidden tabindex="-1" aria-live="polite">
           <div class="thank-you-icon" aria-hidden="true">✓</div>
@@ -452,7 +453,7 @@
           <div class="thank-you-contact">
             <span>Need to reach us directly?</span>
             <a href="tel:+17023891063">702-389-1063</a>
-            <a href="mailto:info@silverstatenc.com">info@silverstatenc.com</a>
+            <a href="mailto:office@silverstatenc.com">office@silverstatenc.com</a>
           </div>
         </div>
       </div>
@@ -467,7 +468,7 @@
         <div class="footer-brand sr-only">Silver State Notary Co.</div>
         <p>Notary services made simple.</p>
         <a href="tel:+17023891063">702-389-1063</a>
-        <a href="mailto:info@silverstatenc.com">info@silverstatenc.com</a>
+        <a href="mailto:office@silverstatenc.com">office@silverstatenc.com</a>
       </div>
 
       <div>
@@ -526,5 +527,6 @@
   </div>
 
   <script src="script.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>
 </html>
