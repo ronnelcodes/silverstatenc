@@ -57,10 +57,7 @@ if (form) {
     try {
       const formData = new FormData(form);
 
-      // Netlify requires the form-name value for AJAX submissions.
-      formData.set("form-name", form.getAttribute("name"));
-
-      const response = await fetch("/", {
+      const response = await fetch("/api/appointment", {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded"
@@ -84,7 +81,7 @@ if (form) {
 
       if (formMessage) {
         formMessage.textContent =
-          "We could not submit your request. Please try again, or contact us at 702-389-1063 or info@silverstatenc.com.";
+          "We could not submit your request. Please try again, or contact us at 702-389-1063 or office@silverstatenc.com.";
         formMessage.classList.add("form-error");
       }
 
