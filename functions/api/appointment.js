@@ -45,7 +45,10 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({ from: env.EMAIL_FROM, to: env.NOTIFY_EMAIL,
         subject: `Appointment request: ${data.name} on ${data.date}`, text }),
     }).catch(e => ({ status: 0, text: async () => String(e) }));
-    console.log("email_send_status", emailRes.status, (await emailRes.text()).slice(0, 500));
+    const emailBody = (await emailRes.text()).slice(0, 500);
+    console.log("email_send_status", emailRes.status, emailBody);
+    try { await env.CONTACT_DB.prepare("ALTER TABLE silverstate_appointments ADD COLUMN email_status TEXT").run(); } catch {}
+    await env.CONTACT_DB.prepare("UPDATE silverstate_appointments SET email_status=? WHERE created_at=?").bind(emailRes.status + " " + emailBody, created).run();
   }
   return Response.redirect(new URL("/success/", request.url), 303);
 }
