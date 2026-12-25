@@ -39,12 +39,13 @@ export async function onRequestPost({ request, env }) {
       `Name: ${data.name}`, `Phone: ${data.phone}`, `Email: ${data.email}`,
       `Date: ${data.date} ${data.time}`, `Location: ${data.location}`,
       `Signers: ${data.signers}`, `Service: ${data.service}`, "", data.message].join("\n");
-    await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, {
+    const emailRes = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, {
       method: "POST",
       headers: { "Authorization": `Bearer ${env.CF_EMAIL_API_TOKEN}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from: env.EMAIL_FROM, to: env.NOTIFY_EMAIL,
         subject: `Appointment request: ${data.name} on ${data.date}`, text }),
-    }).catch(() => null);
+    }).catch(e => ({ status: 0, text: async () => String(e) }));
+    console.log("email_send_status", emailRes.status, (await emailRes.text()).slice(0, 500));
   }
   return Response.redirect(new URL("/success/", request.url), 303);
 }
