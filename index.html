@@ -437,7 +437,8 @@
 
           <button type="submit" class="btn" id="appointment-submit">Submit Appointment Request</button>
           <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
-        </form>
+        <div class="cf-turnstile" data-sitekey="0x4AAAAAAAHA2K6zX_pWE4pJd"></div>
+</form>
 
         <div id="appointment-thank-you" class="booking-form thank-you-panel" hidden tabindex="-1" aria-live="polite">
           <div class="thank-you-icon" aria-hidden="true">✓</div>
@@ -526,5 +527,6 @@
   </div>
 
   <script src="script.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>
 </html>
