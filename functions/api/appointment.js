@@ -4,7 +4,11 @@
 const FIELDS = ["name","phone","email","date","time","location","signers","service","message"];
 const REQUIRED = ["name","phone","email","date","time","location","signers","service"];
 
-export async function onRequestPost({ request, env }) {
+import { autoReply, firstName, niceDate, niceTime } from './_reply.mjs';
+const SERVICES = ["General Notary","Mobile Notary","Business Appointment","Hospital / Care Facility","After-Hours Request","Not Sure"];
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
   const form = await request.formData();
   if (form.get("bot-field")) return Response.redirect(new URL("/success/", request.url), 303);
   const data = {};
@@ -50,5 +54,9 @@ export async function onRequestPost({ request, env }) {
     try { await env.CONTACT_DB.prepare("ALTER TABLE silverstate_appointments ADD COLUMN email_status TEXT").run(); } catch {}
     await env.CONTACT_DB.prepare("UPDATE silverstate_appointments SET email_status=? WHERE created_at=?").bind(emailRes.status + " " + emailBody, created).run();
   }
+  const send = autoReply(env, { db: env.CONTACT_DB, table: "silverstate_appointments", to: data.email, first: firstName(data.name), address: "office@silverstatenc.com", who: "our office", brand: "Silver State Notary Co.", site: "https://www.silverstatenc.com/", subject: "We have your appointment request", dark: "#164B7A", accent: "#A8B2BD", ink: "#343C44", pale: "#F1F4F7", sign: "Silver State Notary Co., 702-389-1063",
+    lines: ["Thank you for your request. It is not a confirmed appointment yet.", "We will check the date, time, and location, then contact you to confirm availability and the fees, including any travel charge.", "For the appointment, have every page of your document and identification that is acceptable under Nevada law. Leave the signature blank if it has to be signed in front of the notary."],
+    rows: [["Service", SERVICES.includes(data.service) ? data.service : ""], ["Requested date", niceDate(data.date)], ["Requested time", niceTime(data.time)]] });
+  if (context.waitUntil) context.waitUntil(send); else await send;
   return Response.redirect(new URL("/success/", request.url), 303);
 }
