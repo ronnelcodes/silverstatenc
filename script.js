@@ -1,129 +1,50 @@
-const menuToggle = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".primary-nav");
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+$('#year').textContent=new Date().getFullYear();
+const menu=$('.menu'),nav=$('#nav');
+const setNav=o=>{nav.classList.toggle('open',o);menu.setAttribute('aria-expanded',o);menu.textContent=o?'Close':'Menu'};
+menu.addEventListener('click',()=>setNav(!nav.classList.contains('open')));
+$$('a',nav).forEach(a=>a.addEventListener('click',()=>setNav(false)));
 
-if (menuToggle && nav) {
-  menuToggle.addEventListener("click", () => {
-    const isOpen = nav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-  });
+// Legal text
+const openDialog=id=>{const d=$(id);if(d&&d.showModal&&!d.open)d.showModal()};
+$$('[data-dialog]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openDialog(a.hash)}));
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+if(['#privacy','#terms','#disclaimer'].includes(location.hash))openDialog(location.hash);
 
-  nav.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      nav.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-    });
-  });
-}
-
-document.querySelectorAll(".accordion-button").forEach((button) => {
-  button.addEventListener("click", () => {
-    const item = button.closest(".accordion-item");
-    const isOpen = item.classList.toggle("open");
-    button.setAttribute("aria-expanded", String(isOpen));
-  });
+// Fee estimate, from the schedule on this page (NRS 240.100)
+const act=$('#e-act'),a=$('#e-a'),b=$('#e-b'),t=$('#e-t');
+const num=e=>Math.min(20,Math.max(1,parseInt(e.value,10)||1)),money=n=>'$'+n.toFixed(2);
+let summary='';
+const calc=()=>{
+  const k=act.value,n=num(a),s=num(b);
+  $('#e-b-w').hidden=k==='oath'||k==='copy';
+  $('#e-al').textContent=k==='copy'?'Number of copies':k==='oath'?'People taking the oath':'People signing';
+  const total=k==='ack'?n*(15+(s-1)*7.5):k==='jurat'?n*s*15:n*7.5;
+  $('#e-sum').textContent=money(total);
+  $('#e-travel').textContent=`Travel is extra, up to $${t.value} an hour. A two-hour minimum may apply.`;
+  const name=act.selectedOptions[0].textContent;
+  summary=k==='copy'?`${name}: ${n}.`:k==='oath'?`${name}: ${n} ${n>1?'people':'person'}.`:`${name}: ${n} ${n>1?'people':'person'} signing, ${s} signature${s>1?'s':''} each.`;
+};
+[act,a,b,t].forEach(e=>e.addEventListener('input',calc));
+[a,b].forEach(e=>e.addEventListener('blur',()=>{e.value=num(e);calc()}));
+$('#estimate').addEventListener('submit',e=>e.preventDefault());calc();
+$('#e-go').addEventListener('click',()=>{
+  const m=$('#f-msg');if(!m.value||m.dataset.auto===m.value){m.value=summary;m.dataset.auto=summary}
+  if(act.value!=='copy')$('#f-sign').value=num(a)>3?'4+':String(num(a));
 });
 
-const form = document.getElementById("appointment-form");
-const formShell = document.getElementById("appointment-form-shell");
-const thankYouPanel = document.getElementById("appointment-thank-you");
-const formMessage = document.getElementById("form-message");
-const submitButton = document.getElementById("appointment-submit");
-
-function encodeFormData(formData) {
-  return new URLSearchParams(formData).toString();
-}
-
-if (form) {
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    const originalButtonText = submitButton ? submitButton.textContent : "";
-
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "Submitting…";
-    }
-
-    if (formMessage) {
-      formMessage.textContent = "Submitting your appointment request…";
-      formMessage.classList.remove("form-error");
-    }
-
-    try {
-      const formData = new FormData(form);
-
-      const response = await fetch("/api/appointment", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: encodeFormData(formData)
-      });
-
-      if (!response.ok) {
-        throw new Error(`Submission failed with status ${response.status}`);
-      }
-
-      form.reset();
-      form.hidden = true;
-
-      if (thankYouPanel) {
-        thankYouPanel.hidden = false;
-        thankYouPanel.focus();
-      }
-    } catch (error) {
-      console.error("Appointment form submission error:", error);
-
-      if (formMessage) {
-        formMessage.textContent =
-          "We could not submit your request. Please try again, or contact us at 702-389-1063 or office@silverstatenc.com.";
-        formMessage.classList.add("form-error");
-      }
-
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = originalButtonText;
-      }
-    }
-  });
-}
-
-const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
-
-const modalLinks = document.querySelectorAll('a[href="#disclaimer"], a[href="#privacy"], a[href="#terms"]');
-
-function openModal(id) {
-  const modal = document.querySelector(id);
-  if (!modal) return;
-  modal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("modal-open");
-}
-
-function closeModal(modal) {
-  if (!modal) return;
-  modal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("modal-open");
-}
-
-modalLinks.forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    openModal(link.getAttribute("href"));
-  });
-});
-
-document.querySelectorAll("[data-close-modal]").forEach((element) => {
-  element.addEventListener("click", () => closeModal(element.closest(".modal")));
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    document.querySelectorAll('.modal[aria-hidden="false"]').forEach(closeModal);
+// Appointment request
+const form=$('#appointment-form'),msg=$('#form-message'),btn=$('#appointment-submit');
+const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('#f-date').min=d.toISOString().slice(0,10);
+form.addEventListener('submit',async e=>{
+  e.preventDefault();btn.disabled=true;btn.textContent='Sending your request';msg.textContent='';
+  try{
+    const r=await fetch('/api/appointment',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(form)).toString()});
+    if(!r.ok)throw new Error(r.status);
+    form.hidden=true;const ok=$('#appointment-thank-you');ok.hidden=false;ok.focus();ok.scrollIntoView({block:'center'});
+  }catch(err){
+    msg.textContent='Your request did not go through. Nothing you typed was lost. Try again, or call 702-389-1063.';
+    if(window.turnstile)try{turnstile.reset()}catch(_){}
   }
+  btn.disabled=false;btn.textContent='Send my request';
 });
